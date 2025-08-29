@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Background Creator</title>
+</head>
+<body>
+    <canvas id="canvas" width="800" height="600"></canvas>
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        
+        // Create the hexagon paw background
+        function createBackground() {
+            // Black background
+            ctx.fillStyle = '#000000';
+            ctx.fillRect(0, 0, 800, 600);
+            
+            // Create hexagon pattern
+            const hexSize = 25;
+            const hexHeight = hexSize * 2;
+            const hexWidth = Math.sqrt(3) * hexSize;
+            
+            // Draw hexagon grid with rainbow colors
+            for (let row = 0; row < 30; row++) {
+                for (let col = 0; col < 40; col++) {
+                    const x = col * hexWidth * 0.75;
+                    const y = row * hexHeight * 0.5 + (col % 2) * hexHeight * 0.25;
+                    
+                    // Distance from center for rainbow effect
+                    const centerX = 400;
+                    const centerY = 300;
+                    const distance = Math.sqrt((x - centerX) ** 2 + (y - centerY) ** 2);
+                    const maxDistance = 300;
+                    const normalizedDistance = Math.min(distance / maxDistance, 1);
+                    
+                    // Rainbow color based on distance
+                    const hue = (normalizedDistance * 360) % 360;
+                    const saturation = 100 - normalizedDistance * 50;
+                    const lightness = 50 - normalizedDistance * 30;
+                    
+                    ctx.strokeStyle = `hsl(${hue}, ${saturation}%, ${lightness}%)`;
+                    ctx.lineWidth = 2;
+                    
+                    // Draw hexagon outline
+                    ctx.beginPath();
+                    for (let i = 0; i < 6; i++) {
+                        const angle = (i * Math.PI) / 3;
+                        const hexX = x + hexSize * Math.cos(angle);
+                        const hexY = y + hexSize * Math.sin(angle);
+                        if (i === 0) ctx.moveTo(hexX, hexY);
+                        else ctx.lineTo(hexX, hexY);
+                    }
+                    ctx.closePath();
+                    ctx.stroke();
+                }
+            }
+            
+            // Create rainbow gradient for center paw
+            const gradient = ctx.createRadialGradient(400, 300, 50, 400, 300, 150);
+            gradient.addColorStop(0, 'rgba(255, 255, 0, 0.8)');
+            gradient.addColorStop(0.2, 'rgba(255, 127, 0, 0.8)');
+            gradient.addColorStop(0.4, 'rgba(255, 0, 0, 0.8)');
+            gradient.addColorStop(0.6, 'rgba(0, 255, 0, 0.8)');
+            gradient.addColorStop(0.8, 'rgba(0, 0, 255, 0.8)');
+            gradient.addColorStop(1, 'rgba(128, 0, 128, 0.8)');
+            
+            ctx.fillStyle = gradient;
+            ctx.fillRect(300, 200, 200, 200);
+            
+            // Draw paw print in black
+            ctx.fillStyle = '#000000';
+            
+            // Main paw pad
+            ctx.beginPath();
+            ctx.ellipse(400, 330, 35, 45, 0, 0, 2 * Math.PI);
+            ctx.fill();
+            
+            // Toes
+            ctx.beginPath();
+            ctx.ellipse(370, 290, 12, 18, 0, 0, 2 * Math.PI);
+            ctx.fill();
+            
+            ctx.beginPath();
+            ctx.ellipse(400, 275, 12, 18, 0, 0, 2 * Math.PI);
+            ctx.fill();
+            
+            ctx.beginPath();
+            ctx.ellipse(430, 290, 12, 18, 0, 0, 2 * Math.PI);
+            ctx.fill();
+            
+            ctx.beginPath();
+            ctx.ellipse(360, 320, 10, 15, 0, 0, 2 * Math.PI);
+            ctx.fill();
+            
+            ctx.beginPath();
+            ctx.ellipse(440, 320, 10, 15, 0, 0, 2 * Math.PI);
+            ctx.fill();
+            
+            // Convert to base64 and save
+            const dataURL = canvas.toDataURL('image/png');
+            console.log('Background created! Base64 data:', dataURL);
+        }
+        
+        createBackground();
+    </script>
+</body>
+</html>

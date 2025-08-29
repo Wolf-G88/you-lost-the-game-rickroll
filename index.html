@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>You Lost The Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial Black', Arial, sans-serif;
+            background: url('assets/Wolf-paw-bg.jpg') center/cover fixed no-repeat, #000000;
+            color: white;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .main-text {
+            font-size: 4rem;
+            font-weight: bold;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.5);
+            margin-bottom: 2rem;
+            animation: pulse 2s infinite;
+        }
+
+        .counter {
+            font-size: 1.5rem;
+            margin-bottom: 2rem;
+            padding: 1rem 2rem;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .rickroll-text {
+            font-size: 1.2rem;
+            margin-top: 2rem;
+            opacity: 0.8;
+            font-style: italic;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        @keyframes fall {
+            0% { 
+                transform: translateY(-50px) rotate(0deg); 
+                opacity: 1; 
+            }
+            100% { 
+                transform: translateY(100vh) rotate(360deg); 
+                opacity: 0; 
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-text {
+                font-size: 2.5rem;
+            }
+            .counter {
+                font-size: 1.2rem;
+                padding: 0.8rem 1.5rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .main-text {
+                font-size: 2rem;
+            }
+            .counter {
+                font-size: 1rem;
+                padding: 0.6rem 1rem;
+            }
+            #video-container iframe {
+                width: 90vw;
+                height: 50vw;
+                max-width: 400px;
+                max-height: 225px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            #video-container iframe {
+                width: 90vw;
+                height: 50vw;
+                max-width: 480px;
+                max-height: 270px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1 class="main-text">YOU LOST THE GAME</h1>
+    
+    <div class="counter">
+        <p>Visitors who lost: <span id="visit-count">0</span></p>
+    </div>
+
+    <div id="click-hint" style="margin-top: 2rem; padding: 1rem 2rem; background: rgba(255, 255, 255, 0.1); border-radius: 10px; color: white; font-size: 1rem; opacity: 0.7; animation: pulse 3s infinite;">
+        ✨ Click anywhere on this website ✨
+    </div>
+
+    <!-- Rickroll surprise message -->
+    <div id="surprise-message" style="display: none; margin-top: 2rem; padding: 2rem; background: rgba(255, 215, 0, 0.9); color: #333; border-radius: 15px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); max-width: 500px; text-align: center;">
+        <h2 style="margin-bottom: 1rem; color: #d32f2f;">🎆 RICKROLLED! 🎆</h2>
+        <p style="margin-bottom: 1rem; font-size: 1.1rem;">Never gonna give you up, never gonna let you down!</p>
+        <p style="font-size: 0.9rem; opacity: 0.8;">A new tab has opened with your musical destiny...</p>
+    </div>
+
+    <script>
+        // Visit counter functionality
+        function updateVisitCount() {
+            // Get current count from localStorage
+            let visitCount = localStorage.getItem('gameVisitCount');
+            
+            // If no count exists, start at 0
+            if (visitCount === null) {
+                visitCount = 0;
+            } else {
+                visitCount = parseInt(visitCount);
+            }
+            
+            // Increment count
+            visitCount++;
+            
+            // Save back to localStorage
+            localStorage.setItem('gameVisitCount', visitCount.toString());
+            
+            // Update display
+            document.getElementById('visit-count').textContent = visitCount;
+        }
+
+        // Web Audio API 16-bit Rickroll melody (actual Never Gonna Give You Up melody)
+        let audioContext;
+        let isPlaying = false;
+        let currentOscillator;
+        let gainNode;
+        let melodyTimeout;
+        
+        function create16BitRickroll() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            
+            // Create gain node and filter for 16-bit style sound
+            gainNode = audioContext.createGain();
+            const filter = audioContext.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(4000, audioContext.currentTime); // 16-bit style filtering
+            
+            gainNode.connect(filter);
+            filter.connect(audioContext.destination);
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime); // Higher volume for 16-bit
+            
+            // Full Never Gonna Give You Up melody (more complete)
+            const melody = [
+                // "We're no strangers to love..."
+                {note: 369.99, duration: 300}, // F#4
+                {note: 369.99, duration: 300}, // F#4
+                {note: 415.30, duration: 300}, // G#4
+                {note: 369.99, duration: 300}, // F#4
+                {note: 311.13, duration: 300}, // D#4
+                {note: 311.13, duration: 300}, // D#4
+                {note: 277.18, duration: 300}, // C#4
+                {note: 311.13, duration: 600}, // D#4
+                
+                // "You know the rules and so do I..."
+                {note: 369.99, duration: 300}, // F#4
+                {note: 369.99, duration: 300}, // F#4
+                {note: 415.30, duration: 300}, // G#4
+                {note: 369.99, duration: 300}, // F#4
+                {note: 277.18, duration: 300}, // C#4
+                {note: 277.18, duration: 300}, // C#4
+                {note: 246.94, duration: 300}, // B3
+                {note: 277.18, duration: 600}, // C#4
+                
+                // "Never gonna give you up..."
+                {note: 415.30, duration: 400}, // G#4
+                {note: 415.30, duration: 200}, // G#4
+                {note: 369.99, duration: 300}, // F#4
+                {note: 311.13, duration: 300}, // D#4
+                {note: 277.18, duration: 600}, // C#4
+                
+                // "Never gonna let you down..."
+                {note: 415.30, duration: 400}, // G#4
+                {note: 415.30, duration: 200}, // G#4
+                {note: 369.99, duration: 300}, // F#4
+                {note: 311.13, duration: 300}, // D#4
+                {note: 246.94, duration: 600}  // B3
+            ];
+            
+            let noteIndex = 0;
+            isPlaying = true;
+            
+            function playNote() {
+                if (!isPlaying) return;
+                
+                const currentNote = melody[noteIndex];
+                
+                // Create new oscillator for each note with 16-bit characteristics
+                currentOscillator = audioContext.createOscillator();
+                currentOscillator.connect(gainNode);
+                currentOscillator.type = 'sawtooth'; // 16-bit style - richer than square wave
+                currentOscillator.frequency.setValueAtTime(currentNote.note, audioContext.currentTime);
+                
+                // Add slight vibrato for 16-bit character
+                const vibrato = audioContext.createOscillator();
+                const vibratoGain = audioContext.createGain();
+                vibrato.frequency.setValueAtTime(5, audioContext.currentTime);
+                vibrato.connect(vibratoGain);
+                vibratoGain.gain.setValueAtTime(2, audioContext.currentTime);
+                vibratoGain.connect(currentOscillator.frequency);
+                
+                currentOscillator.start();
+                vibrato.start();
+                
+                currentOscillator.stop(audioContext.currentTime + currentNote.duration / 1000);
+                vibrato.stop(audioContext.currentTime + currentNote.duration / 1000);
+                
+                noteIndex = (noteIndex + 1) % melody.length;
+                
+                melodyTimeout = setTimeout(playNote, currentNote.duration);
+            }
+            
+            playNote();
+        }
+        
+        function stop8BitRickroll() {
+            if (melodyTimeout) {
+                clearTimeout(melodyTimeout);
+                melodyTimeout = null;
+            }
+            if (currentOscillator) {
+                try {
+                    currentOscillator.stop();
+                } catch(e) {}
+                currentOscillator = null;
+            }
+            isPlaying = false;
+        }
+        
+        let hasBeenRickrolled = false;
+
+        // Initialize visit count when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            updateVisitCount();
+            
+            const surpriseMessage = document.getElementById('surprise-message');
+            const clickHint = document.getElementById('click-hint');
+            
+            // THE TRAP: Make entire website clickable to trigger rickroll!
+            document.body.addEventListener('click', function(e) {
+                // Don't trigger if already rickrolled
+                if (hasBeenRickrolled) return;
+                
+                hasBeenRickrolled = true;
+                
+                // Open YouTube rickroll in new tab - GOTCHA!
+                window.open('https://www.youtube.com/watch?v=dQw4w9WgXcQ&autoplay=1', '_blank');
+                
+                // Show surprise message
+                surpriseMessage.style.display = 'block';
+                clickHint.style.display = 'none'; // Hide the hint
+                
+                // Adjust body overflow to allow scrolling
+                document.body.style.overflow = 'auto';
+                document.body.style.height = 'auto';
+                document.body.style.minHeight = '100vh';
+                
+                // Add celebration animation
+                setTimeout(function() {
+                    surpriseMessage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    
+                    // Add confetti effect
+                    const confetti = ['🎉', '🎆', '🎵', '🎶', '✨', '🌈'];
+                    let confettiElement = document.createElement('div');
+                    confettiElement.style.cssText = 'position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1000; font-size: 2rem;';
+                    document.body.appendChild(confettiElement);
+                    
+                    for(let i = 0; i < 30; i++) {
+                        setTimeout(function() {
+                            let emoji = confetti[Math.floor(Math.random() * confetti.length)];
+                            let span = document.createElement('span');
+                            span.innerHTML = emoji;
+                            span.style.cssText = `position: absolute; left: ${Math.random() * 100}%; top: -50px; animation: fall 3s linear forwards;`;
+                            confettiElement.appendChild(span);
+                            
+                            setTimeout(() => span.remove(), 3000);
+                        }, i * 150);
+                    }
+                    
+                    setTimeout(() => confettiElement.remove(), 8000);
+                }, 500);
+            });
+        });
+    </script>
+</body>
+</html>
